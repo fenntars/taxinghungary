@@ -20,14 +20,14 @@ button{font:inherit;background:var(--pn);color:var(--ink);border:1px solid var(-
 input[type=range]{width:220px;accent-color:var(--ac);display:block}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:14px}.g>section{background:var(--pn);border:1px solid var(--ln);padding:12px;min-width:0}.w{grid-column:1/-1}
 .p{height:380px}#s{height:800px}#tg{font-size:22px;color:var(--ink);max-width:none;margin:6px 0}#now{font:600 20px 'Source Serif 4',Georgia,serif;margin:0 0 12px}
-html,body{overflow-anchor:none}.g{position:relative}#pan{grid-column:1/-1;position:relative;z-index:1002;background:var(--pn);border:1px solid var(--ac);padding:8px 12px;box-shadow:0 4px 14px #0003}#pan #c{margin:0 0 4px;gap:4px 22px}#pan #now{margin:0;font-size:17px}#tog{display:none}
+html,body{overflow-anchor:none}.g{position:relative}#pan{grid-column:1/-1;position:relative;z-index:1002;background:var(--pn);border:1px solid var(--ac);padding:8px 12px;box-shadow:0 4px 14px #0003}#pan #c{margin:0 0 4px;gap:4px 22px}#pan #now{margin:0;font-size:17px}#tog{display:none}.tools{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}.tools[hidden]{display:none}.tools button{padding:9px 14px;margin:0}
 @media(max-width:700px){#tog{display:inline-block}#pan:not(.o) #c{display:none}#pan.o #c{max-height:55vh;overflow:auto}#s{height:65vh}}
 </style></head><body>
 <h1>Mennyit ér egy fizetés gyerekekkel?</h1>
-<p>Magyar adók, járulékok és családtámogatások, 1990–2027. Kétkeresős pár, mindkét szülő ugyanannyit keres (bruttó, havi).</p>
+<p>Magyar adók, járulékok és családtámogatások, 1990–2027. Kétkeresős pár, mindkét szülő ugyanannyit keres (bruttó, havi). Életszínvonal számítás OECD/Eurostat ekvivalencia skála alapján.</p>
 <div class="g">
 <div id="pan"><button id="tog">Beállítások</button><div id="c"></div><div id="now" aria-live="polite"></div></div>
-<section class="w"><h2>Bér × év × életszínvonal</h2><p>Forgatható; nagyítás Ctrl + görgetéssel, mobilon két ujjal. A vonalak az egyes évek minimálbérét, szegénységi, medián, átlag- és gazdag bérét követik.</p><p><button id="ex" hidden>Export PNG-be</button></p><div id="s"></div></section>
+<section class="w"><h2>Bér × év × életszínvonal</h2><p>Forgatható; nagyítás Ctrl + görgetéssel, mobilon két ujjal. A vonalak az egyes évek minimálbérét, szegénységi, medián, átlag- és gazdag bérét követik.</p><div id="s"></div></section>
 <section><h2>Időben, gyerekszám szerint</h2><div class="p" id="a"></div></section>
 <section><h2>Időben, jövedelmi helyzet szerint</h2><div class="p" id="b"></div></section>
 <section><h2 id="dh"></h2><div class="p" id="d"></div></section>
@@ -55,18 +55,18 @@ function draw(){const cs=getComputedStyle(document.documentElement),g=n=>cs.getP
 const zt=S.m=='gy'?'gyermektelenhez képest (%)':'gazdaghoz képest (%)',xt=S.r?'havi bruttó bér (2025-ös Ft)':'havi bruttó bér a medián %-ában',G=grid(),i=S.y-1990;
 const Z=Y.map((_,i)=>G.map(x=>z(S.k,S.r?nom(x,i):W.med[i]*x/100,i,S.p)));
 const col={colorscale:[[0,'#9e3527'],[.25,'#d9813f'],[.5,'#ead9a0'],[.75,'#63b0a3'],[1,'#17566b']]};if(S.m=='gy'){const d=Math.max(5,...Z.flat().map(v=>Math.abs(v-100)));col.cmin=100-d;col.cmax=100+d}
-const ax=t=>({title:{text:t},gridcolor:ln,zerolinecolor:ln}),L=(x,y,e={})=>({paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{color:ink,family:'Arial, sans-serif'},margin:{l:55,r:10,t:10,b:45},xaxis:ax(x),yaxis:ax(y),legend:{orientation:'h',y:1.12},separators:', ',...e}),O={responsive:true,displaylogo:false};
+const ax=t=>({title:{text:t},gridcolor:ln,zerolinecolor:ln}),L=(x,y,e={})=>({paper_bgcolor:g('--pn'),plot_bgcolor:'rgba(0,0,0,0)',font:{color:ink,family:'Arial, sans-serif'},margin:{l:55,r:10,t:10,b:45},xaxis:ax(x),yaxis:ax(y),legend:{orientation:'h',y:1.12},separators:', ',...e}),O={responsive:true,displaylogo:false,modeBarButtonsToRemove:['toImage']};
 const lx='linear';
 const a3=suf=>({...ax(''),tickfont:{size:15},ticksuffix:suf,nticks:5});
 Plotly.react(s,[{type:'surface',x:G,y:Y,z:Z,...col,showscale:false,opacity:.93,hovertemplate:'%{y}<br>%{x:,.0f} Ft<br>%{z:.1f}%<extra></extra>'},
 ...Object.keys(PN).map(p=>({type:'scatter3d',mode:'lines',name:PN[p],x:Y.map((_,i)=>S.r?shown(W[p][i],i):100*W[p][i]/W.med[i]),y:Y,z:Y.map((_,i)=>z(S.k,W[p][i],i,p)),line:{width:S.p==p?10:4,color:PC[p]}}))],
-L('','',{margin:{l:0,r:0,t:0,b:0},uirevision:S.r,annotations:[{xref:'paper',yref:'paper',x:0,y:0,xanchor:'left',yanchor:'bottom',showarrow:false,align:'left',text:`X tengely: ${xt}<br>Y tengely: év<br>Z tengely: életszínvonal ${S.m=='gy'?'a gyermektelen párhoz':'az azonos gyerekszámú gazdaghoz'} képest (%)`}],font:{color:ink,family:'Arial, sans-serif',size:16},hoverlabel:{font:{size:16}},scene:{annotations:[['X',G[28],1990,Math.min(...Z.flat()),-80,30],['Y',S.m=='ga'?G[0]:G[56],2007,Math.min(...Z.flat()),90,30],['Z',S.m=='ga'?G[56]:G[0],1990,Math.max(...Z.flat()),-60,-30]].map(([text,x,y,z,xshift,dy])=>({text:`<b>${text}</b>`,x:lx=='log'?Math.log10(x):x,y,z,xshift,yshift:-dy,showarrow:false,font:{size:26}})),xaxis:{...a3(S.r?' Ft':'%'),type:lx,...(S.m=='ga'?{range:lx=='log'?[Math.log10(G[56]),Math.log10(G[0])]:[G[56],G[0]]}:{autorange:true})},yaxis:a3(''),zaxis:a3('%'),aspectratio:{x:1.2,y:1.5,z:.8},camera:s._fullLayout?.scene?._scene?.getCamera()||{eye:{x:1.7,y:-1.35,z:.8},center:{x:0,y:0,z:-.15}}}}),O);
+L('','',{margin:{l:0,r:0,t:0,b:90},uirevision:S.r,annotations:[{xref:'paper',yref:'paper',x:0,y:0,xanchor:'left',yanchor:'top',showarrow:false,align:'left',text:`X tengely: ${xt}<br>Y tengely: év<br>Z tengely: életszínvonal ${S.m=='gy'?'a gyermektelen párhoz':'az azonos gyerekszámú gazdaghoz'} képest (%)`}],font:{color:ink,family:'Arial, sans-serif',size:16},hoverlabel:{font:{size:16}},scene:{annotations:[['X',G[28],1990,Math.min(...Z.flat()),-80,30],['Y',S.m=='ga'?G[0]:G[56],2007,Math.min(...Z.flat()),90,30],['Z',S.m=='ga'?G[56]:G[0],1990,Math.max(...Z.flat()),-60,-30]].map(([text,x,y,z,xshift,dy])=>({text:`<b>${text}</b>`,x:lx=='log'?Math.log10(x):x,y,z,xshift,yshift:-dy,showarrow:false,font:{size:26}})),xaxis:{...a3(S.r?' Ft':'%'),type:lx,...(S.m=='ga'?{range:lx=='log'?[Math.log10(G[56]),Math.log10(G[0])]:[G[56],G[0]]}:{autorange:true})},yaxis:a3(''),zaxis:a3('%'),aspectratio:{x:1.2,y:1.5,z:.8},camera:s._fullLayout?.scene?._scene?.getCamera()||{eye:{x:1.7,y:-1.35,z:.8},center:{x:0,y:0,z:-.15}}}}),O);
 const line=(n,x,y,color,w)=>({name:n,x,y,mode:'lines',line:{color,width:w},hovertemplate:'%{y:.1f}%'});
 const KC=['#8a9a9d','#1d8f8a','#4b74c9','#d08a2e','#b4472e'],ks=S.m=='gy'?[1,2,3,4]:[0,1,2,3,4],H={hovermode:'x unified'};
 const yr={shapes:[{type:'line',x0:S.y,x1:S.y,yref:'paper',y0:0,y1:1,line:{color:ln,dash:'dot'}}]};
 Plotly.react(a,ks.map(k=>line(k+' gyerek',Y,Y.map((_,i)=>z(k,wage(i),i,S.p)),KC[k],k==S.k?4:1.5)),L('év',zt,{...H,...yr}),O);
 Plotly.react(b,Object.keys(PN).map(p=>line(PN[p],Y,Y.map((_,i)=>z(S.k,W[p][i],i,p)),PC[p],S.p==p?4:1.5)),L('év',zt,{...H,...yr}),O);
-dh.textContent=`${S.y}-ben, bér szerint`;
+for(const [id,nm] of [['s','3d'],['a','idosor_gyerekszam'],['b','idosor_jovedelem'],['d','metszet_ber'],['h','hoterkep']])document.getElementById(id).closest('section').querySelector('h2').textContent=titleOf(nm);
 // bér a mindenkori medián %-ában; az y skála minden évre közös
 const P=Array.from({length:69},(_,j)=>30+j*2.5),pw=(p,i)=>W.med[i]*p/100,px='bér a medián %-ában',xa={...ax(px),ticksuffix:'%',range:[30,200]};
 const Z2=Y.map((_,i)=>P.map(p=>z(S.k,pw(p,i),i,S.p))),col2={...col};if(S.m=='gy'){const q=Math.max(5,...Z2.flat().map(v=>Math.abs(v-100)));col2.zmin=100-q;col2.zmax=100+q}
@@ -80,6 +80,9 @@ Plotly.react(h,[{type:'heatmap',x:P,y:Y,z:D,customdata:Z2,...hc,colorbar:{ticksu
 h.removeAllListeners?.('plotly_click');h.on('plotly_click',e=>{const q=e.points[0],j=q.y-1990;S.y=q.y;S.v=Math.round(q.x);S.p='';ctl();draw()});
 now.textContent=`${S.y}: ${S.k} gyerek, ${S.p?PN[S.p]+', ':'a medián '+S.v+'%-a, '}${ft(shown(wage(i),i))} → ${z(S.k,wage(i),i,S.p).toFixed(1).replace('.',',')}% a ${S.m=='gy'?'gyermektelen párhoz':'gazdag családhoz'} képest`;place()}
 // a beállító panel mindig annak a grafikonsornak a tetejére ül, amelyiknek a teteje látszik
+function titleOf(nm){const k=S.k,gy=S.m=='gy',fam=k?`${k} gyerekes család`:'Gyermektelen pár',rel=gy?'a gyermektelen párhoz képest':(k?'az azonos gyerekszámú gazdag családhoz képest':'a gazdag gyermektelen párhoz képest'),relg=gy?'a gyermektelen párhoz képest':'az azonos gyerekszámú gazdaghoz képest',yr='1990–2027',
+wg={min:'minimálbéren',sz:'a szegénységi küszöbön',med:'mediánbéren',atl:'átlagbéren',gazd:'gazdag béren'},b=S.p?wg[S.p]:`a medián ${S.v}%-át keresve`,lead=gy?'Gyermekes családok':'Családok';
+return nm=='3d'?`${fam} életszínvonala ${rel}, ${yr}`:nm=='idosor_gyerekszam'?`${lead} életszínvonala ${relg}, ${b}, ${yr}`:nm=='idosor_jovedelem'?`${fam} életszínvonala ${rel} jövedelmi helyzet szerint, ${yr}`:nm=='metszet_ber'?`${lead} életszínvonala ${relg} a bér függvényében, ${S.y}`:`${fam} életszínvonala ${rel}, év és bér szerint, ${yr}`+(!gy&&(S.d??0)>0?' (érték mínusz x/2)':'')}
 function place(){const box=pan.parentNode;if(!box?.querySelectorAll)return;const cards=[...box.querySelectorAll(':scope>section')],rows=cards.filter((e,j)=>!j||e.offsetTop>cards[j-1].offsetTop+5),top=box.getBoundingClientRect().top;
 const t=rows.find(r=>{const y=top+(pan.nextElementSibling===r?pan:r).offsetTop;return y>=-1&&y<innerHeight-150});if(t&&pan.nextElementSibling!==t)box.insertBefore(pan,t);
 pan.style.transform=`translateY(${Math.max(0,-(box.getBoundingClientRect().top+pan.offsetTop))}px)`}
@@ -91,7 +94,26 @@ s.addEventListener('wheel',e=>{e.stopPropagation();if(e.ctrlKey){e.preventDefaul
 let d0=0;const pinch=e=>{if(e.touches.length!==2){d0=0;return}e.preventDefault();e.stopPropagation();const [p,q]=e.touches,d=Math.hypot(p.clientX-q.clientX,p.clientY-q.clientY);if(d0&&d)zoom(d0/d);d0=d};
 for(const n of ['touchstart','touchmove','touchend'])s.addEventListener(n,pinch,{capture:true,passive:false})}
 ctl();document.fonts.ready.then(draw);
-const local={save:({filename,data})=>{const l=document.createElement('a');l.href=URL.createObjectURL(data);l.download=filename;l.click()}};
-(window.claude?window.claude.use('downloads'):Promise.resolve(local)).then(dl=>{if(!dl)return;ex.hidden=false;ex.onclick=async()=>{try{const u=await Plotly.toImage(s,{format:'png',width:s.clientWidth,height:s.clientHeight,scale:2});const bytes=Uint8Array.from(atob(u.split(',')[1]),ch=>ch.charCodeAt(0));await dl.save({filename:`eletszinvonal_3d_${S.k}gyerek.png`,data:new Blob([bytes],{type:'image/png'})})}catch(err){ex.textContent='Az export nem sikerült, próbáld újra'}}});
+const local={save:({filename,data})=>{const l=document.createElement('a');l.href=URL.createObjectURL(data);l.download=filename;document.body.appendChild(l);l.click();l.remove()}};
+let DL=null;const CH=[['s','3d'],['a','idosor_gyerekszam'],['b','idosor_jovedelem'],['d','metszet_ber'],['h','hoterkep']];
+const setting=nm=>'';
+async function savePng(el,nm,sec,btn){const old=btn.textContent;btn.textContent='K\u00e9sz\u00fcl\u2026';try{
+const w=900,h=nm=='3d'?800:nm=='hoterkep'?650:600,u=await Plotly.toImage(el,{format:'png',width:w,height:h,scale:2}),img=new Image();
+await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src=u});
+const cs=getComputedStyle(document.documentElement),bg=cs.getPropertyValue('--pn').trim()||'#fff',ink=cs.getPropertyValue('--ink').trim()||'#000',mu=cs.getPropertyValue('--mu').trim()||'#555',f=2,m=document.createElement('canvas').getContext('2d'),maxW=img.width-48*f,lines=[];
+m.font=`600 ${28*f}px Georgia,serif`;let cur='';for(const wd of sec.querySelector('h2').textContent.split(' ')){const t=cur?cur+' '+wd:wd;if(m.measureText(t).width>maxW&&cur){lines.push(cur);cur=wd}else cur=t}lines.push(cur);
+const info=setting(nm),top=(lines.length*36+(info?30:0)+26)*f,bot=36*f,c=document.createElement('canvas');
+c.width=img.width;c.height=img.height+top+bot;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,top);
+x.fillStyle=ink;x.font=`600 ${28*f}px Georgia,serif`;lines.forEach((l,i)=>x.fillText(l,24*f,(40+i*36)*f));
+x.fillStyle=mu;x.font=`${18*f}px Arial,sans-serif`;if(info)x.fillText(info,24*f,(46+lines.length*36)*f);x.fillText('Forrás: Jogszabályok, KSH',24*f,c.height-12*f);
+const bl=await new Promise(r=>c.toBlob(r,'image/png'));await DL.save({filename:`eletszinvonal_${nm}_${S.k}gyerek_${S.m}.png`,data:bl})}
+catch(e){btn.textContent='Nem siker\u00fclt';setTimeout(()=>btn.textContent=old,2500);return}btn.textContent=old}
+function saveCsv(el,nm,sec,btn){const n=v=>typeof v=='number'?String(Math.round(v*1000)/1000).replace('.',','):v,d=el.data,t=d.find(q=>q.type=='surface'||q.type=='heatmap'),rows=[];
+if(t){rows.push(['\u00e9v \\ b\u00e9r ('+(nm=='3d'&&S.r?'2025-\u00f6s Ft':'a medi\u00e1n %-a')+')',...t.x.map(n)]);t.z.forEach((r,i)=>rows.push([t.y[i],...r.map(n)]))}
+else{rows.push(['x',...d.map(q=>q.name)]);d[0].x.forEach((x,i)=>rows.push([n(x),...d.map(q=>n(q.y[i]))]))}
+DL.save({filename:`eletszinvonal_${nm}_${S.k}gyerek_${S.m}.csv`,data:new Blob(['\ufeff'+rows.map(r=>r.join(';')).join('\n')],{type:'text/csv;charset=utf-8'})})}
+for(const [id,nm] of CH){const el=document.getElementById(id),sec=el.closest('section'),t=document.createElement('div');t.className='tools';t.hidden=true;t.innerHTML='<button data-t="png">Ment\u00e9s k\u00e9pk\u00e9nt (PNG)</button><button data-t="csv">Adatok (CSV)</button>';
+t.onclick=e=>{const k=e.target.dataset.t;if(k)(k=='png'?savePng:saveCsv)(el,nm,sec,e.target)};sec.querySelector('h2').after(t)}
+(window.claude?window.claude.use('downloads'):Promise.resolve(local)).then(d=>{DL=d;document.querySelectorAll('.tools').forEach(t=>t.hidden=!d)});
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);new MutationObserver(draw).observe(document.documentElement,{attributeFilter:['data-theme']});
 </script></body></html>
